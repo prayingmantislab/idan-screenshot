@@ -1,10 +1,10 @@
 # פתרון למורה - שיעור 4
 
-(לא לשתף עם התלמיד. פתרון מטלת הבית נמצא ב-`homework_solution.md`.)
+(לא לשתף עם התלמיד.)
 
 מספרי השורות בהערות תואמים לרמזים בשלד.
 
-## פתיחה: התיקונים ל-`lesson3/protocol.py` שלו
+## לא בשיעור הזה: התיקונים ל-`lesson3/protocol.py` שלו
 
 מצב נוכחי: **1 מתוך 5** (`recv_exact` עובדת). שלוש בעיות:
 
@@ -12,7 +12,7 @@
 |---|---|---|---|
 | `send_msg` | `str(len(msg).zfill(LENGTH_FIELD).encode() + msg)` | סוגר במקום הלא נכון: `zfill` נקרא על מספר (`int`), וכל הביטוי עטוף ב-`str` | `str(len(msg)).zfill(LENGTH_FIELD).encode() + msg` |
 | `recv_msg` | `return recieved` | מחזיר את שדה האורך (`"0004"`) ולא קורא את התוכן | `return recv_exact(sock, int(recieved)).decode()` |
-| `recv_exact` | `print("connection error")` | מדפיס וממשיך. הלולאה רצה לנצח ומציפה את המסך (זו מטלת הבונוס) | `raise ConnectionError("החיבור נסגר")` |
+| `recv_exact` | `print("connection error")` | מדפיס וממשיך. הלולאה רצה לנצח ומציפה את המסך (הבונוס משיעור 3) | `raise ConnectionError("החיבור נסגר")` |
 
 הערות:
 - **השגיאה הראשונה היא הכי טובה ללמידה.** `'int' object has no attribute 'zfill'`: שואלים "על מה הפעלת `zfill`?", ומפרקים את הביטוי מבפנים החוצה ב-REPL: `len(b"abc")`, `str(3)`, `"3".zfill(4)`.
@@ -100,4 +100,4 @@ def do_take_screenshot():
 ```
 `screen.jpg` (של השרת) ו-`screenshot.jpg` (של הלקוח) זהים בית-בבית. אפשר להראות לו: `cmp screen.jpg screenshot.jpg` (אין פלט = זהים).
 
-`SEND_PHOTO` לפני `TAKE_SCREENSHOT`: השרת מדפיס שגיאה וסוגר את החיבור, והלקוח מדפיס `שגיאה: החיבור נסגר`. זה המצב שמטלת הבית מתקנת.
+`SEND_PHOTO` לפני `TAKE_SCREENSHOT`: השרת מדפיס שגיאה וסוגר את החיבור, והלקוח מדפיס `שגיאה: החיבור נסגר`.

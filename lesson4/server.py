@@ -96,7 +96,7 @@ def handle_command(client_socket, command):
     except Exception as e:
         if name == "SEND_PHOTO":
             # הלקוח מחכה לקובץ, לא לטקסט. אם נשלח לו הודעת שגיאה הוא יתבלבל,
-            # אז פשוט סוגרים את החיבור. (מטלת הבית: לפתור את זה יפה יותר)
+            # אז פשוט סוגרים את החיבור.
             print("שגיאה בשליחת התמונה:", e)
             return False
         send_msg(client_socket, f"שגיאה: {e}")
