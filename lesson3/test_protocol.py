@@ -3,6 +3,8 @@
 משתמש ב-socketpair: שני socket מחוברים זה לזה בתוך המחשב, בלי שרת ובלי פורט.
 """
 import socket
+import threading
+import time
 
 import protocol
 
@@ -47,10 +49,42 @@ def test_hebrew(a, b):
     return b.recv(100).startswith(b"0008")  # 4 תווים = 8 בתים
 
 
+def send_later(sock, data, delay=0.3):
+    """שולח data אחרי השהייה קצרה, ברקע (thread)."""
+    def job():
+        time.sleep(delay)
+        sock.sendall(data)
+    threading.Thread(target=job, daemon=True).start()
+
+
 def test_recv_exact(a, b):
+    # "abc" מגיע מיד, ו-"def" רק אחרי 0.3 שניות.
+    # recv יחיד יחזיר רק "abc", ולכן בלי לולאה הבדיקה תיכשל.
     a.sendall(b"abc")
-    a.sendall(b"def")
+    send_later(a, b"def")
     return protocol.recv_exact(b, 6) == b"abcdef"
+
+
+def test_closed_connection(a, b):
+    """בונוס (מטלת בית): אם הצד השני סגר, recv_exact צריכה לזרוק ConnectionError."""
+    a.close()
+    result = {}
+
+    def job():
+        try:
+            protocol.recv_exact(b, 4)
+            result["ok"] = False
+        except ConnectionError:
+            result["ok"] = True
+        except Exception:
+            result["ok"] = False
+
+    t = threading.Thread(target=job, daemon=True)
+    t.start()
+    t.join(1)
+    if t.is_alive():
+        raise RuntimeError("לולאה אינסופית: recv מחזיר b'' כשהחיבור נסגר")
+    return result["ok"]
 
 
 def main():
@@ -59,10 +93,13 @@ def main():
         ('recv_msg מחזיר "EXIT"', test_recv),
         ("שתי הודעות ברצף מתקבלות בנפרד", test_two_messages),
         ('"שלום" נשלח עם אורך 0008 (8 בתים)', test_hebrew),
-        ("recv_exact(6) מחזיר את כל 6 הבתים", test_recv_exact),
+        ("recv_exact(6) מחכה לכל 6 הבתים, גם כשהם מגיעים בשני חלקים", test_recv_exact),
     ]
     results = [run(name, test) for name, test in tests]
     print(f"\n{sum(results)} מתוך {len(results)} בדיקות עברו")
+
+    print("\nבונוס (מטלת בית):")
+    run("recv_exact זורקת ConnectionError כשהחיבור נסגר", test_closed_connection)
 
 
 if __name__ == "__main__":

@@ -25,7 +25,7 @@ HELP = """פקודות:
 def main():
     # יוצרים socket: IPv4 (AF_INET) וחיבור TCP אמין (SOCK_STREAM)
     my_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    # מתחברים לשרת (כתובת ופורט בתוך tuple)
+    # מתחברים לשרת (כתובת ופורט בתוך t
     my_socket.connect((IP, PORT))
     print(HELP)  # מציגים למשתמש את הפקודות האפשריות
 
