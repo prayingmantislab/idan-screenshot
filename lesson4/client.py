@@ -45,10 +45,14 @@ def main():
                 #
                 # שורה 1: קבל את הקובץ מהשרת ושמור במשתנה.
                 #         (רמז: recv_file_bytes, לא recv_msg)
-                #
+                image = recv_file_bytes(my_socket)
                 # שורה 2: פתח את OUTPUT_FILE לכתיבה *בינארית*.
                 #         (רמז: with open(..., "wb") as f:)
-                #
+                with open (OUTPUT_FILE, "wb") as f:
+                    f.write(image)
+                    print(f"התמונה נשמרה ב-{OUTPUT_FILE} {len(image)} בתים")
+
+
                 # שורה 3 (בתוך ה-with): כתוב את הבתים לקובץ.
                 #         (רמז: f.write)
                 #

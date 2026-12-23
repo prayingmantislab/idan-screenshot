@@ -45,15 +45,14 @@ def recv_msg(sock):
 def send_file_bytes(sock, data):
     """שולח קובץ בינארי. data הוא כבר bytes (קראנו אותו עם "rb"), אז אין encode."""
     # TODO 1: כל שורה כאן היא שורת קוד אחת שאתה כותב.
-    #
+    data_len = str(len(data))
     # שורה 1: הפוך את הגודל של data למחרוזת ושמור במשתנה.
     #         1500000 -> "1500000"
     #         (רמז: len, str)
-    #
+    sock.send_all(str(len(data_len)).zfill(LENGTH_FIELD).encode + data_len.encode)
     # שורה 2: כמה ספרות יש במחרוזת הזו? רפד את המספר ל-4 ספרות.
     #         "1500000" -> 7 ספרות -> "0007"
     #         (רמז: len של המחרוזת משורה 1, str, zfill(LENGTH_FIELD))
-    #
     # שורה 3: שלח את שתי הכותרות ואחריהן את הקובץ, בפעולה אחת.
     #         "0007" ו-"1500000" הן str, ו-data הוא bytes. מה חסר?
     #         (רמז: sendall, encode, +)
@@ -63,14 +62,13 @@ def send_file_bytes(sock, data):
 def recv_file_bytes(sock):
     """מקבל קובץ בינארי ומחזיר אותו כ-bytes (בלי decode! זו תמונה, לא טקסט)."""
     # TODO 2: כל שורה כאן היא שורת קוד אחת שאתה כותב.
-    #
+    digits = int(recv_exact(sock,LENGTH_FIELD).decode())
     # שורה 1: קבל 4 בתים והפוך למספר: כמה ספרות יש בגודל.
     #         b"0007" -> 7
     #         (רמז: recv_exact, LENGTH_FIELD, decode, int. בדיוק כמו ב-recv_msg)
-    #
+    size = int(recv_exact(sock, digits).decode())
     # שורה 2: קבל בדיוק כמה בתים שהמספר משורה 1 אומר, והפוך למספר: הגודל.
     #         b"1500000" -> 1500000
-    #
+    return (sock, size)
     # שורה 3: קבל בדיוק "גודל" בתים והחזר אותם כמו שהם.
     #         (רמז: recv_exact. ולמה *לא* decode?)
-    pass

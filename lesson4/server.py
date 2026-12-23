@@ -48,14 +48,15 @@ def do_take_screenshot():
     #
     # שורה 1: צלם את המסך ושמור את התמונה במשתנה.
     #         (רמז: pyautogui.screenshot())
-    #
+    image = pyautogui.screensho()
     # שורה 2: שמור את התמונה לקובץ SCREENSHOT_PATH.
     #         jpg לא יודע לשמור שקיפות, ולכן קודם ממירים ל-"RGB".
     #         (רמז: image.convert("RGB").save(...))
-    #
+    image.convert("RGB").save(SCREENSHOT_PATH)
+    
     # שורה 3: החזר הודעה שהצילום נשמר, עם הגודל שלו בבתים.
     #         (רמז: os.path.getsize(SCREENSHOT_PATH) ו-f-string)
-    pass
+    return f"צילום המסך נשמר - {SCREENSHOT_PATH} {len(image)} בתים"
 
 
 def handle_command(client_socket, command):
