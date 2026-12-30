@@ -34,6 +34,7 @@
 | 1 | 1–4 | 20–30 דק' |
 | 2 | 5–10 | 45–60 דק' |
 | 3 | 11–14 | 45–60 דק' |
+| 4 | 15–20 | 90–120 דק' |
 
 לא חייבים הכול בפעם אחת. רמה 2 היא העיקר – היא הכי קרובה למה שהיה בעבודה.
 
@@ -453,3 +454,223 @@ if guess < secret                           ← TypeError: משווה str ל-int
 ```
 
 **שאלת המשך:** "מה הכי מעט ניסיונות שמבטיחים ניצחון? מה האסטרטגיה?" (תמיד לנחש באמצע הטווח – 50, ואז 25 או 75... – מקסימום 7 ניסיונות. זה **חיפוש בינארי**, ונושא מצוין לשיחה על אלגוריתמים.)
+
+---
+
+## רמה 4
+
+### תרגיל 15: `compress`
+**בודק:** לולאה בתוך לולאה (או מונה שמתאפס), וטיפול ברצף האחרון.
+
+**רמזים:** (1) "ביד, איך אתה סופר רצף? מתי הוא נגמר?" (2) "מאיפה מתחילים את הרצף הבא?"
+
+**פתרון:**
+```python
+def compress(text):
+    result = ""
+    i = 0
+    while i < len(text):
+        length = 1
+        while i + length < len(text) and text[i + length] == text[i]:
+            length = length + 1
+        result = result + str(length) + text[i]
+        i = i + length
+    return result
+```
+
+**טעויות נפוצות:**
+```text
+מוסיפים לתוצאה רק כשהתו משתנה      ← הרצף האחרון הולך לאיבוד
+text[i + length] לפני בדיקת הגבול   ← IndexError
+```
+
+**שאלת המשך:** "מתי הדחיסה הזו דווקא **מגדילה** את הטקסט?" (כשאין רצפים: `"abc"` → `"1a1b1c"`.)
+
+---
+
+### תרגיל 16: `decompress`
+**בודק:** צבירה של מספר רב-ספרתי, ואימות קלט.
+
+**רמזים:** (1) "כשאתה רואה ספרה, אתה כבר יודע את המספר המלא?" (2) "איפה שומרים את הספרות עד שמגיע תו?" (3) "מה צריך להיות במשתנה הזה בסוף?" (ריק)
+
+**פתרון:**
+```python
+def decompress(code):
+    result = ""
+    digits = ""
+    for ch in code:
+        if ch.isdigit():
+            digits = digits + ch
+        elif digits == "":
+            return None
+        else:
+            result = result + ch * int(digits)
+            digits = ""
+    if digits != "":
+        return None
+    return result
+```
+
+**טעויות נפוצות:**
+```text
+int(ch) לכל ספרה בנפרד          ← "12x" נכשל
+שכח digits = "" אחרי תו         ← המספרים נדבקים זה לזה
+בלי בדיקה אחרי הלולאה           ← "3a5" מחזיר "aaa" במקום None
+```
+
+**שאלת המשך:** "האם תמיד `decompress(compress(x)) == x`?" (לא, אם יש ספרות בטקסט המקורי.)
+
+---
+
+### תרגיל 17: `group_by_extension`
+**בודק:** מילון של רשימות. אם עוד לא למדתם מילון, להסביר קודם: `d = {}`, `d[key] = []`, `key in d`.
+
+**רמזים:** (1) "מה המפתח ומה הערך?" (2) "מה עושים בפעם הראשונה שרואים סיומת?"
+
+**פתרון:**
+```python
+def group_by_extension(files):
+    groups = {}
+    for name in files:
+        parts = name.split(".")
+        ext = ""
+        if len(parts) > 1:
+            ext = parts[-1].lower()
+        if ext not in groups:
+            groups[ext] = []
+        groups[ext].append(name)
+    return groups
+```
+
+**טעויות נפוצות:**
+```text
+groups[ext].append(...) בלי ליצור רשימה   ← KeyError
+groups[ext] = [name]                      ← דורס את הקבצים הקודמים
+שומר את name.lower()                      ← רק המפתח באותיות קטנות, לא שם הקובץ
+```
+
+**שאלת המשך:** "איך מדפיסים לכל סיומת כמה קבצים יש?" (`for ext in groups: print(ext, len(groups[ext]))`)
+
+---
+
+### תרגיל 18: `split_args`
+**בודק:** מעבר תו-תו עם "מצב" (בתוך מרכאות או לא). זה הפתרון למגבלה מתרגיל 2.
+
+**רמזים:** (1) "אילו שלושה סוגי תווים יש?" (מרכאה, רווח, כל השאר) (2) "מה עושים עם רווח בתוך מרכאות?" (3) "איך מבדילים בין `\"\"` לבין כלום?"
+
+**פתרון:**
+```python
+def split_args(line):
+    args = []
+    current = ""
+    started = False
+    inside_quotes = False
+    for ch in line:
+        if ch == '"':
+            inside_quotes = not inside_quotes
+            started = True
+        elif ch == " " and not inside_quotes:
+            if started:
+                args.append(current)
+            current = ""
+            started = False
+        else:
+            current = current + ch
+            started = True
+    if inside_quotes:
+        return None
+    if started:
+        args.append(current)
+    return args
+```
+
+**טעויות נפוצות:**
+```text
+בודק current != "" במקום started    ← 'a ""' מאבד את הפרמטר הריק
+שכח להוסיף את current אחרי הלולאה   ← הפרמטר האחרון נעלם
+```
+
+**שאלת המשך:** "איך היית מאפשר מרכאה בתוך שם קובץ?"
+
+---
+
+### תרגיל 19: `feed`
+**בודק:** פירוק זרם כשההודעות נחתכות בין `recv` ל-`recv`.
+
+**רמזים:** (1) "מה עושים קודם עם `buffer` ו-`chunk`?" (מחברים) (2) "כשאין הודעה שלמה, מה מחזירים כשארית?"
+
+**פתרון:**
+```python
+def feed(buffer, chunk):
+    data = buffer + chunk
+    messages = []
+    while len(data) >= 4:
+        end = 4 + int(data[:4])
+        if len(data) < end:
+            break
+        messages.append(data[4:end])
+        data = data[end:]
+    return (messages, data)
+```
+
+**טעויות נפוצות:**
+```text
+מפרק רק את chunk                ← ההתחלה שנשמרה ב-buffer הולכת לאיבוד
+חותך את שדה האורך לפני הבדיקה   ← בשארית חסרות 4 הספרות
+```
+
+**תשובה לשאלה למחשבה:** ההמשך של ההודעה יגיע ב-`recv` הבא. אם זורקים את ההתחלה, גם כל ההודעות שאחריה ייקראו לא נכון.
+
+---
+
+### תרגיל 20: `run_server`
+**בודק:** חיבור של פונקציות קיימות, ניהול מצב, ופירוק בעיה גדולה לצעדים. תלוי בתרגילים 2 ו-6.
+
+**רמזים:** (1) "מה השלבים לכל שורה?" (לפרק → לבדוק → לבצע → לענות) (2) "מה משתנה בין פקודה לפקודה?" (רשימת הקבצים)
+
+**פתרון:**
+```python
+def run_server(files, commands):
+    folder = list(files)
+    replies = []
+    for line in commands:
+        parsed = parse_command(line)
+        if parsed is None:
+            continue
+        name, args = parsed
+        if not check_params(name, args):
+            replies.append("ERROR")
+        elif name == "EXIT":
+            replies.append("BYE")
+            break
+        elif name == "DIR":
+            found = []
+            for file in folder:
+                parts = file.split(".")
+                if len(parts) > 1 and parts[-1].lower() == args[0].lower():
+                    found.append(file)
+            if len(found) == 0:
+                replies.append("EMPTY")
+            else:
+                replies.append(" ".join(found))
+        elif name == "COPY" or name == "DELETE":
+            if args[0] not in folder:
+                replies.append("NOT FOUND")
+            else:
+                if name == "DELETE":
+                    folder.remove(args[0])
+                elif args[1] not in folder:
+                    folder.append(args[1])
+                replies.append("OK")
+        else:
+            replies.append("ERROR")
+    return replies
+```
+
+**טעויות נפוצות:**
+```text
+folder = files                ← לא עותק, הרשימה המקורית משתנה
+בלי else בסוף                 ← EXECUTE תקין לפי check_params ולא מקבל תשובה
+```
+
+**שאלת המשך:** "איך היית מחבר את זה לשרת האמיתי?" (לכל `recv_msg` – להריץ פקודה אחת ולשלוח את התשובה עם `send_msg`.)

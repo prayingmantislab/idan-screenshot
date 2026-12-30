@@ -100,6 +100,36 @@ def is_jpg(path):
     raise NotImplementedError
 
 
+# תרגיל 15
+def compress(text):
+    raise NotImplementedError
+
+
+# תרגיל 16
+def decompress(code):
+    raise NotImplementedError
+
+
+# תרגיל 17
+def group_by_extension(files):
+    raise NotImplementedError
+
+
+# תרגיל 18
+def split_args(line):
+    raise NotImplementedError
+
+
+# תרגיל 19
+def feed(buffer, chunk):
+    raise NotImplementedError
+
+
+# תרגיל 20
+def run_server(files, commands):
+    raise NotImplementedError
+
+
 if __name__ == "__main__":
     import check
     check.main()
