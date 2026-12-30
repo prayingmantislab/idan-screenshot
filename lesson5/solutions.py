@@ -42,11 +42,11 @@ def safe_int(text):
 
 
 # תרגיל 4
-def reverse_words(text):
-    parts = text.split()
-    final_list = []
-    index = len(parts) - 1
-    while (text != ""):
+# def reverse_words(text):
+#     parts = text.split()
+#     final_list = []
+#     index = len(parts) - 1
+#     while (text != ""):
         
         # split, while, join
 #     reverse_words("one two three")   → "three two one"

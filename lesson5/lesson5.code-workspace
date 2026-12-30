@@ -1,0 +1,11 @@
+{
+  "folders": [
+	{
+		"name": "lesson5",
+		"path": "."
+	}
+],
+  "settings": {
+    "markdown.styles": ["rtl.css"]
+  }
+}
